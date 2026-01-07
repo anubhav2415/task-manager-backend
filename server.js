@@ -1,4 +1,5 @@
 // backend/server.js
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -15,13 +16,22 @@ app.use(express.json());
 app.use('/uploads', express.static('uploads'));
 
 // Configuration
-const JWT_SECRET = 'your-secret-key-change-in-production';
-const MONGODB_URI = 'mongodb://localhost:27017/taskmanager';
+const MONGODB_URI = process.env.MONGO_URI;
+const JWT_SECRET = process.env.JWT_SECRET;
+
 
 // MongoDB Connection
 mongoose.connect(MONGODB_URI)
-  .then(() => console.log('MongoDB connected'))
-  .catch(err => console.error('MongoDB connection error:', err));
+  .then(() => {
+    console.log('MongoDB connected');
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch(err => {
+    console.error('MongoDB connection error:', err);
+  });
 
 // File Upload Configuration
 const storage = multer.diskStorage({
