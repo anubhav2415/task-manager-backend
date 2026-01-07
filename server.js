@@ -15,10 +15,13 @@ app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static('uploads'));
 
-// Configuration
+const PORT = process.env.PORT;
 const MONGODB_URI = process.env.MONGO_URI;
 const JWT_SECRET = process.env.JWT_SECRET;
 
+if (!PORT || !MONGODB_URI || !JWT_SECRET) {
+  throw new Error('❌ Missing required environment variables');
+}
 
 // MongoDB Connection
 mongoose.connect(MONGODB_URI)
@@ -30,8 +33,10 @@ mongoose.connect(MONGODB_URI)
     });
   })
   .catch(err => {
-    console.error('MongoDB connection error:', err);
-  });
+  console.error('❌ MongoDB connection error:', err);
+  process.exit(1);
+});
+
 
 // File Upload Configuration
 const storage = multer.diskStorage({
@@ -349,5 +354,3 @@ app.put('/api/notifications/:id/read', authMiddleware, async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
